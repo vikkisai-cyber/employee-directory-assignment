@@ -1,7 +1,20 @@
-import { useState, useEffect } from "react";
-import EmployeeCard from "./EmployeeCard";
+import { useState, useEffect } from "react"; 
+import EmployeeForm from "./EmployeeForm";
+import EmployeeList from "./EmployeeList";
+import EmployeeSearch from "./EmployeeSearch";
+
 
 function App() {
+  const addEmployee = (newEmployee) => {
+  setEmployees([...employees, newEmployee]);
+};
+  
+  const deleteEmployee = (id) => {
+  setEmployees(
+    employees.filter((employee) => employee.id !== id)
+  );
+};
+
   const [search, setSearch] = useState("");
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,25 +37,21 @@ function App() {
   return (
     <div>
       <h1>Employee Directory</h1>
-
-      <input
-        type="text"
-        placeholder="Search Employee"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      <EmployeeForm addEmployee={addEmployee} />
+      <EmployeeSearch
+  search={search}
+  setSearch={setSearch}
+/>
 
       {loading ? (
         <h3>Loading Employees...</h3>
       ) : filteredEmployees.length === 0 ? (
         <h3>No Employees Found</h3>
       ) : (
-        filteredEmployees.map((employee) => (
-          <EmployeeCard
-            key={employee.id}
-            employee={employee}
-          />
-        ))
+        <EmployeeList
+        employees={filteredEmployees}
+        deleteEmployee={deleteEmployee}
+      />
       )}
     </div>
   );
