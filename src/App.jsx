@@ -1,107 +1,83 @@
 
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Routes, Route } from "react-router-dom";
 
-import EmployeeForm from "./EmployeeForm";
-import EmployeeList from "./EmployeeList";
-import EmployeeSearch from "./EmployeeSearch";
-import EmployeeDetails from "./EmployeeDetails";
+import EmployeeForm from "./components/EmployeeForm";
+import EmployeeList from "./components/EmployeeList";
+import EmployeeSearch from "./components/EmployeeSearch";
+import EmployeeDetails from "./components/EmployeeDetails";
+
+import { useEmployee } from "./context/EmployeeContext";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 function App() {
   const [search, setSearch] = useState("");
-  const [employees, setEmployees] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [editingEmployee, setEditingEmployee] = useState(null);
 
-  const addEmployee = (newEmployee) => {
-    setEmployees((prevEmployees) => [
-      ...prevEmployees,
-      newEmployee,
-    ]);
-  };
+  const {
+    employees,
+    loading,
+    error,
+  } = useEmployee();
 
-  const deleteEmployee = (id) => {
-    setEmployees((prevEmployees) =>
-      prevEmployees.filter((employee) => employee.id !== id)
+  // Optimize employee filtering
+  const filteredEmployees = useMemo(() => {
+    return employees.filter((employee) =>
+      `${employee.name} ${employee.email} ${employee.department}`
+        .toLowerCase()
+        .includes(search.toLowerCase())
     );
-  };
-
-  // Load mock employee data
-  useEffect(() => {
-    const employeeData = [
-      {
-        id: 1,
-        name: "Saatvik",
-        email: "vikki@gmail.com",
-        department: "Engineering",
-      },
-      {
-        id: 2,
-        name: "Courtney",
-        email: "cort@gmail.com",
-        department: "Human Resources",
-      },
-      {
-        id: 3,
-        name: "Varun",
-        email: "run@gmail.com",
-        department: "Design",
-      },
-    ];
-
-    setEmployees(employeeData);
-    setLoading(false);
-  }, []);
-
-  // Search employees
-  const filteredEmployees = employees.filter((employee) =>
-    `${employee.name} ${employee.email} ${employee.department}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  }, [employees, search]);
 
   return (
-    <div>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <h1>Employee Directory</h1>
+    <ErrorBoundary>
+      <div>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <h1>Employee Directory</h1>
 
-              <EmployeeForm addEmployee={addEmployee} />
-
-              <EmployeeSearch
-                search={search}
-                setSearch={setSearch}
-              />
-
-              {loading ? (
-                <h3>Loading Employees...</h3>
-              ) : filteredEmployees.length === 0 ? (
-                <h3>
-                  {employees.length === 0
-                    ? "No Employees Available"
-                    : "No Employees Found"}
-                </h3>
-              ) : (
-                <EmployeeList
-                  employees={filteredEmployees}
-                  deleteEmployee={deleteEmployee}
+                <EmployeeForm
+                  editingEmployee={editingEmployee}
+                  setEditingEmployee={setEditingEmployee}
                 />
-              )}
-            </>
-          }
-        />
 
-        <Route
-          path="/employees/:id"
-          element={
-            <EmployeeDetails employees={employees} />
-          }
-        />
+                <EmployeeSearch
+                  search={search}
+                  setSearch={setSearch}
+                />
 
-      </Routes>
-    </div>
+                {error && (
+                  <p style={{ color: "red" }}>{error}</p>
+                )}
+
+                {loading ? (
+                  <h3>Loading Employees...</h3>
+                ) : filteredEmployees.length === 0 ? (
+                  <h3>
+                    {employees.length === 0
+                      ? "No Employees Available"
+                      : "No Employees Found"}
+                  </h3>
+                ) : (
+                  <EmployeeList
+                    employees={filteredEmployees}
+                    onEdit={setEditingEmployee}
+                  />
+                )}
+              </>
+            }
+          />
+
+          <Route
+            path="/employees/:id"
+            element={<EmployeeDetails />}
+          />
+        </Routes>
+      </div>
+    </ErrorBoundary>
   );
 }
 

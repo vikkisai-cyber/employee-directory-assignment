@@ -1,3 +1,6 @@
+
+import { memo } from "react";
+
 function EmployeeSearch({ search, setSearch }) {
   return (
     <input
@@ -9,4 +12,4 @@ function EmployeeSearch({ search, setSearch }) {
   );
 }
 
-export default EmployeeSearch;
+export default memo(EmployeeSearch);

@@ -1,17 +1,19 @@
+
+import { memo } from "react";
 import EmployeeCard from "./EmployeeCard";
 
-function EmployeeList({ employees, deleteEmployee }) {
+function EmployeeList({ employees, onEdit }) {
   return (
     <>
       {employees.map((employee) => (
         <EmployeeCard
           key={employee.id}
           employee={employee}
-          deleteEmployee={deleteEmployee}
+          onEdit={onEdit}
         />
       ))}
     </>
   );
 }
 
-export default EmployeeList;
+export default memo(EmployeeList);
